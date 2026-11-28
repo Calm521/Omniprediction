@@ -578,7 +578,12 @@
     "getReportInfoFailed": "获取报告信息失败: {error}",
     "enterStep": "进入 Step {step}: {name}",
     "returnToStep": "返回 Step {step}: {name}",
-    "customSimRounds": "自定义模拟轮数: {rounds} 轮"
+    "customSimRounds": "自定义模拟轮数: {rounds} 轮",
+    "attachedRunningSim": "检测到模拟正在运行，已接管实时状态（未重启）",
+    "attachedPausedSim": "检测到模拟处于暂停状态，点击“继续”可恢复",
+    "showCompletedSim": "检测到上一次模拟已结束，展示已有结果",
+    "simStatusFetchFailed": "无法读取模拟状态，已停止自动启动以避免覆盖数据",
+    "detectedPausedPrep": "检测到环境准备处于暂停状态，点击“继续”可恢复"
   },
   "report": {
     "taskStarted": "报告生成任务开始",

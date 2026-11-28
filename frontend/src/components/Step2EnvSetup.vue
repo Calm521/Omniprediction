@@ -798,6 +798,14 @@ const startPrepareSimulation = async () => {
     })
     
     if (res.success && res.data) {
+      // 已有暂停中的准备作业：不重复启动，进入暂停态等待用户显式继续
+      if (res.data.status === 'paused' || res.data.job_state === 'paused') {
+        addLog(t('log.detectedPausedPrep'))
+        emit('update-status', 'paused')
+        startPolling()
+        return
+      }
+
       if (res.data.already_prepared) {
         addLog(t('log.detectedExistingPrep'))
         await loadPreparedData()

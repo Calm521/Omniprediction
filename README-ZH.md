@@ -65,14 +65,19 @@ Omniprediction 致力于打造映射现实的群体智能镜像，通过捕捉�
 | **Python** | ≥3.11, ≤3.12 | 后端运行环境 | `python --version` |
 | **uv** | 最新版 | Python 包管理器 | `uv --version` |
 
+> `uv` 未安装？见 [uv 官方安装文档](https://docs.astral.sh/uv/getting-started/installation/)。
+
 #### 1. 配置环境变量
 
 ```bash
-# 复制示例配置文件
+# macOS / Linux / Git Bash
 cp .env.example .env
 
-# 编辑 .env 文件，填入必要的 API 密钥
+# Windows CMD / PowerShell
+copy .env.example .env
 ```
+
+然后用编辑器打开 `.env` 填写密钥。
 
 **必需的环境变量：**
 
@@ -84,10 +89,13 @@ LLM_API_KEY=your_api_key
 LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 LLM_MODEL_NAME=qwen-plus
 
-# Zep Cloud 配置
-# 每月免费额度即可支撑简单使用：https://app.getzep.com/
+# Zep Cloud 配置（必须先注册账号获取 Key，否则后端启动会直接退出）
 ZEP_API_KEY=your_zep_api_key
 ```
+
+> **关于 Zep**：Omniprediction 使用 [Zep Cloud](https://app.getzep.com/) 存储知识图谱与 Agent 记忆，**没有本地替代方案**。`ZEP_API_KEY` 缺失时后端会校验失败并退出。每月免费额度足以支撑小规模试跑。
+>
+> **可选配置 `LLM_BOOST_*`**：`.env.example` 中预置了 `LLM_BOOST_API_KEY=your_api_key_here` 等占位符，用于双平台并行时给 Reddit 分配第二个 LLM 服务商以提速。**如果不需要，请把这些行整段删除或注释掉**——只要 `LLM_BOOST_API_KEY` 非空，程序就会认为已配置加速模型并实际使用它，填入占位符会导致模拟启动后立即报错。
 
 #### 2. 安装依赖
 
@@ -106,6 +114,8 @@ npm run setup
 npm run setup:backend
 ```
 
+> 首次执行 `uv sync` 需要联网下载依赖（含 `camel-oasis`、`zep-cloud` 等），耗时可能较久。
+
 #### 3. 启动服务
 
 ```bash
@@ -123,6 +133,16 @@ npm run dev
 npm run backend   # 仅启动后端
 npm run frontend  # 仅启动前端
 ```
+
+**首次运行排查：**
+
+| 现象 | 原因与处理 |
+|------|-----------|
+| 后端启动即退出，终端打印「配置错误」 | `.env` 缺少 `LLM_API_KEY` 或 `ZEP_API_KEY` |
+| `uv: command not found` | 未安装 uv，见上方安装链接 |
+| 端口被占用 | 改 `FLASK_PORT`（后端）或 `frontend/vite.config.js` 的 `server.port` |
+| 前端页面空白但接口正常 | 浏览器控制台查看是否有跨域/代理错误 |
+
 
 ## 📄 许可证
 

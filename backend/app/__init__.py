@@ -47,6 +47,15 @@ def create_app(config_class=Config):
     SimulationRunner.register_cleanup()
     if should_log_startup:
         logger.info("已注册模拟进程清理函数")
+
+    # 清理过期的作业暂停状态文件（保留 paused/running 以便用户恢复）
+    try:
+        from .services.job_control import JobStateStore
+        pruned = JobStateStore.prune_old(max_age_days=30)
+        if pruned and should_log_startup:
+            logger.info(f"已清理 {pruned} 个过期作业状态文件")
+    except Exception as prune_error:
+        logger.warning(f"清理作业状态文件失败: {prune_error}")
     
     # 请求日志中间件
     @app.before_request

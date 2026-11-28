@@ -543,6 +543,24 @@ def prepare_simulation():
 
         # 准备作业的暂停控制：按 simulation_id 复用信号
         prepare_key = JobControl.make_key(JobPhase.SIMULATION_PREPARE, simulation_id)
+
+        # 已有暂停中的准备作业：不要另起线程覆盖它（会重复消耗 LLM 且丢失暂停语义），
+        # 直接告知调用方当前状态，等待用户显式 resume。
+        existing_prepare = JobControl().get(prepare_key)
+        if existing_prepare is not None and existing_prepare.is_paused:
+            logger.info(f"准备作业处于暂停状态，拒绝重复启动: {simulation_id}")
+            return jsonify({
+                "success": True,
+                "data": {
+                    "simulation_id": simulation_id,
+                    "status": "paused",
+                    "message": t('api.preparePaused'),
+                    "already_prepared": False,
+                    "job_state": "paused",
+                    "resumable": True,
+                }
+            })
+
         prepare_signal = JobControl().get_or_create(prepare_key)
         prepare_signal.resume()
         JobStateStore.save(

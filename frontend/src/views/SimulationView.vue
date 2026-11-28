@@ -78,7 +78,7 @@ import { useRoute, useRouter } from 'vue-router'
 import GraphPanel from '../components/GraphPanel.vue'
 import Step2EnvSetup from '../components/Step2EnvSetup.vue'
 import { getProject, getGraphData } from '../api/graph'
-import { getSimulation, stopSimulation, getEnvStatus, closeSimulationEnv, pausePrepare, resumePrepare } from '../api/simulation'
+import { getSimulation, stopSimulation, getEnvStatus, closeSimulationEnv, pausePrepare, resumePrepare, getPrepareStatus } from '../api/simulation'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue'
 import JobToggleButton from '../components/JobToggleButton.vue'
 import { useI18n } from 'vue-i18n'
@@ -168,6 +168,26 @@ const handleResumePrepare = async () => {
     console.warn('Resume prepare failed:', err)
   } finally {
     jobBusy.value = false
+  }
+}
+
+// 页面重开时校正：读取后端准备作业状态，避免按钮误显示
+const syncPrepareJobState = async () => {
+  if (!currentSimulationId.value) return
+  try {
+    const res = await getPrepareStatus({
+      simulation_id: currentSimulationId.value
+    })
+    const data = res?.data || {}
+    if (data.status === 'paused' || data.job_state === 'paused') {
+      jobState.value = 'paused'
+    } else if (data.status === 'processing' || data.status === 'preparing') {
+      jobState.value = 'running'
+    } else {
+      jobState.value = 'idle'
+    }
+  } catch {
+    jobState.value = 'idle'
   }
 }
 
@@ -341,12 +361,15 @@ const refreshGraph = () => {
 
 onMounted(async () => {
   addLog(t('log.simViewInit'))
-  
+
   // 检查并关闭正在运行的模拟（用户从 Step 3 返回时）
   await checkAndStopRunningSimulation()
-  
+
   // 加载模拟数据
   loadSimulationData()
+
+  // 校正暂停按钮状态（环境准备可能仍处于暂停中）
+  syncPrepareJobState()
 })
 </script>
 

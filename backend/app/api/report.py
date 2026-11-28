@@ -159,9 +159,26 @@ def generate_report():
                 "error": t('api.missingSimRequirement')
             }), 400
         
-        # 提前生成 report_id，以便立即返回给前端
-        import uuid
-        report_id = f"report_{uuid.uuid4().hex[:12]}"
+        # 复用未完成报告的 report_id：暂停/中断后重跑时应当接着写同一份报告，
+        # 否则已生成的章节会留在旧目录里被丢弃，导致"跳过已完成章节"失效。
+        resume_state = JobStateStore.load(JobPhase.REPORT, simulation_id) or {}
+        resume_extra = resume_state.get("extra") or {}
+        resumable_states = {"paused", "failed", "running"}
+        prior_report_id = resume_extra.get("report_id")
+        if (
+            not force_regenerate
+            and prior_report_id
+            and resume_state.get("state") in resumable_states
+            and ReportManager.load_outline(prior_report_id) is not None
+        ):
+            report_id = prior_report_id
+            logger.info(
+                f"续跑报告：复用 report_id={report_id}，"
+                f"已有章节将被跳过"
+            )
+        else:
+            import uuid
+            report_id = f"report_{uuid.uuid4().hex[:12]}"
         
         # Register the background report as a graph reader under the same lock
         # used by graph deletion and updater startup. A lock itself cannot be

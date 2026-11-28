@@ -578,7 +578,12 @@
     "getReportInfoFailed": "Failed to get report info: {error}",
     "enterStep": "Entering Step {step}: {name}",
     "returnToStep": "Returning to Step {step}: {name}",
-    "customSimRounds": "Custom simulation rounds: {rounds} rounds"
+    "customSimRounds": "Custom simulation rounds: {rounds} rounds",
+    "attachedRunningSim": "Simulation is running; attached to live status (not restarted)",
+    "attachedPausedSim": "Simulation is paused; click Resume to continue",
+    "showCompletedSim": "Previous simulation already finished; showing its results",
+    "simStatusFetchFailed": "Could not read simulation status; auto-start skipped to avoid data loss",
+    "detectedPausedPrep": "Environment preparation is paused; click Resume to continue"
   },
   "report": {
     "taskStarted": "Report generation task started",

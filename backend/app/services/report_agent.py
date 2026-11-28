@@ -387,6 +387,30 @@ class ReportConsoleLogger:
         self.close()
 
 
+def _strip_section_heading(markdown: str, section_index: int = None) -> str:
+    """移除章节文件开头的 "## 标题" 行，返回纯正文。
+
+    save_section() 写入的格式是 "## {title}\\n\\n{content}\\n\\n"，
+    续跑复用该文件时必须剥掉标题，否则再次保存会叠加一层标题，
+    并污染传给后续章节的上下文。
+    """
+    if not markdown:
+        return ""
+    lines = markdown.split("\n")
+    for i, line in enumerate(lines):
+        if not line.strip():
+            continue
+        if line.lstrip().startswith("#"):
+            # 丢弃第一个非空标题行及其后紧跟的一个空行
+            rest = lines[i + 1:]
+            while rest and not rest[0].strip():
+                rest.pop(0)
+            return "\n".join(rest).rstrip()
+        # 第一行非空且不是标题：说明文件里没有标题，原样返回
+        break
+    return markdown.rstrip()
+
+
 class ReportStatus(str, Enum):
     """报告状态"""
     PENDING = "pending"
@@ -1695,10 +1719,13 @@ class ReportAgent:
             generated_sections = []  # 保存内容用于上下文
 
             # 续跑：读取磁盘上已完成章节，跳过重新生成（保留上下文连贯性）
-            existing_sections = {
-                item["section_index"]: item["content"]
-                for item in ReportManager.get_generated_sections(report_id)
-            }
+            # 注意：section_XX.md 存的是完整 markdown（含 "## 标题" 行），
+            # 需要剥离标题后作为正文使用，否则会重复出标题。
+            existing_sections = {}
+            for item in ReportManager.get_generated_sections(report_id):
+                raw = item.get("content", "")
+                body = _strip_section_heading(raw, item.get("section_index"))
+                existing_sections[item["section_index"]] = body
             if existing_sections:
                 logger.info(
                     f"续跑：报告 {report_id} 已有 {len(existing_sections)} 个章节，将跳过已完成部分"

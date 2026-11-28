@@ -693,11 +693,67 @@ watch(() => props.systemLogs?.length, () => {
   })
 })
 
+// 页面挂载时决定如何进入：接管运行中的模拟、恢复暂停的模拟，或全新启动。
+// 关键：绝不能无条件调用 doStartSimulation()，因为它带 force=true，
+// 会清空 actions.jsonl 与 sqlite 数据库，导致暂停/续跑失效。
+const initOnMount = async () => {
+  if (!props.simulationId) return
+
+  try {
+    const res = await getRunStatus(props.simulationId)
+    const runnerStatus = res?.data?.runner_status
+
+    if (runnerStatus === 'running' || runnerStatus === 'starting') {
+      // 已在运行：直接接管，不重启
+      addLog(t('log.attachedRunningSim'))
+      phase.value = 1
+      runStatus.value = res.data
+      startStatusPolling()
+      startDetailPolling()
+      emit('update-status', 'processing')
+      return
+    }
+
+    if (runnerStatus === 'paused') {
+      // 已暂停：接管轮询，等待用户点继续
+      addLog(t('log.attachedPausedSim'))
+      runStatus.value = res.data
+      startStatusPolling()
+      startDetailPolling()
+      emit('update-status', 'paused')
+      return
+    }
+
+    if (
+      runnerStatus === 'stopping' ||
+      runnerStatus === 'stopped' ||
+      runnerStatus === 'completed' ||
+      runnerStatus === 'failed'
+    ) {
+      // 上一轮已结束：展示结果，不自动重跑
+      addLog(t('log.showCompletedSim'))
+      runStatus.value = res.data
+      phase.value = 2
+      emit(
+        'update-status',
+        runnerStatus === 'failed' ? 'error' : 'completed'
+      )
+      return
+    }
+  } catch (err) {
+    // 读取失败时保守处理：不自动启动，避免误清数据
+    console.warn('读取模拟初始状态失败:', err)
+    addLog(t('log.simStatusFetchFailed'))
+    return
+  }
+
+  // 从未启动过（idle / 无状态）：自动开始
+  doStartSimulation()
+}
+
 onMounted(() => {
   addLog(t('log.step3Init'))
-  if (props.simulationId) {
-    doStartSimulation()
-  }
+  initOnMount()
 })
 
 onUnmounted(() => {

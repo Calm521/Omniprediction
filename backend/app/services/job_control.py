@@ -217,6 +217,48 @@ class JobStateStore:
         except Exception as e:
             logger.warning(f"清理作业状态失败: {phase.value}/{resource_id}: {e}")
 
+    @classmethod
+    def prune_old(cls, max_age_days: int = 30) -> int:
+        """删除过期的作业状态文件，避免长期运行累积。
+
+        处于 paused / running 的记录会被保留：它们可能仍需要用户恢复。
+        """
+        import time as _time
+
+        cutoff = _time.time() - max_age_days * 86400
+        removed = 0
+        for phase in JobPhase:
+            directory = cls._dir_for(phase)
+            try:
+                entries = os.listdir(directory)
+            except OSError:
+                continue
+            for name in entries:
+                if not name.endswith(".json"):
+                    continue
+                path = os.path.join(directory, name)
+                try:
+                    if os.path.getmtime(path) >= cutoff:
+                        continue
+                    with open(path, 'r', encoding='utf-8') as f:
+                        payload = json.load(f)
+                    if payload.get("state") in {"paused", "running"}:
+                        continue
+                    os.remove(path)
+                    removed += 1
+                except OSError:
+                    continue
+                except (json.JSONDecodeError, ValueError):
+                    # 损坏的文件直接清理
+                    try:
+                        os.remove(path)
+                        removed += 1
+                    except OSError:
+                        pass
+        if removed:
+            logger.info(f"已清理 {removed} 个过期作业状态文件")
+        return removed
+
 
 class PausableMonitor:
     """

@@ -65,14 +65,19 @@ From serious predictions to playful simulations, we let every "what if" see its 
 | **Python** | ≥3.11, ≤3.12 | Backend runtime | `python --version` |
 | **uv** | Latest | Python package manager | `uv --version` |
 
+> `uv` not installed? See the [official installation guide](https://docs.astral.sh/uv/getting-started/installation/).
+
 #### 1. Configure Environment Variables
 
 ```bash
-# Copy the example configuration file
+# macOS / Linux / Git Bash
 cp .env.example .env
 
-# Edit the .env file and fill in the required API keys
+# Windows CMD / PowerShell
+copy .env.example .env
 ```
+
+Then open `.env` in an editor and fill in the keys.
 
 **Required Environment Variables:**
 
@@ -84,10 +89,13 @@ LLM_API_KEY=your_api_key
 LLM_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 LLM_MODEL_NAME=qwen-plus
 
-# Zep Cloud Configuration
-# Free monthly quota is sufficient for simple usage: https://app.getzep.com/
+# Zep Cloud Configuration (register first to obtain a key, or the backend will refuse to start)
 ZEP_API_KEY=your_zep_api_key
 ```
+
+> **About Zep**: Omniprediction uses [Zep Cloud](https://app.getzep.com/) for knowledge graphs and agent memory. **There is no local alternative.** The backend validates `ZEP_API_KEY` at startup and exits if it is missing. The free monthly quota is enough for small trial runs.
+>
+> **Optional `LLM_BOOST_*` settings**: `.env.example` ships with placeholders such as `LLM_BOOST_API_KEY=your_api_key_here`, used to give the Reddit platform a second LLM provider during parallel simulation. **If you don't need it, delete or comment out that whole block** — as long as `LLM_BOOST_API_KEY` is non-empty, the program treats the boost model as configured and will use it. Leaving the placeholder in place makes the simulation fail right after startup.
 
 #### 2. Install Dependencies
 
@@ -106,6 +114,8 @@ npm run setup
 npm run setup:backend
 ```
 
+> The first `uv sync` downloads dependencies (`camel-oasis`, `zep-cloud`, etc.) and may take a while.
+
 #### 3. Start Services
 
 ```bash
@@ -123,6 +133,16 @@ npm run dev
 npm run backend   # Start backend only
 npm run frontend  # Start frontend only
 ```
+
+**First-run troubleshooting:**
+
+| Symptom | Cause / Fix |
+|---------|-------------|
+| Backend exits immediately with "配置错误" | `.env` is missing `LLM_API_KEY` or `ZEP_API_KEY` |
+| `uv: command not found` | Install uv (link above) |
+| Port already in use | Change `FLASK_PORT` (backend) or `server.port` in `frontend/vite.config.js` |
+| Blank page but API works | Check browser console for CORS/proxy errors |
+
 
 ## 📄 License
 
