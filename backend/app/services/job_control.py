@@ -223,9 +223,7 @@ class JobStateStore:
 
         处于 paused / running 的记录会被保留：它们可能仍需要用户恢复。
         """
-        import time as _time
-
-        cutoff = _time.time() - max_age_days * 86400
+        cutoff = time.time() - max_age_days * 86400
         removed = 0
         for phase in JobPhase:
             directory = cls._dir_for(phase)
@@ -258,47 +256,3 @@ class JobStateStore:
         if removed:
             logger.info(f"已清理 {removed} 个过期作业状态文件")
         return removed
-
-
-class PausableMonitor:
-    """
-    监控线程的暂停标志（跨进程共享，基于文件）。
-
-    用于模拟子进程：Flask 侧写 PAUSE 文件，子进程在每轮开始时检查。
-    文件内容随检查消费而删除，避免状态泄漏。
-    """
-
-    PAUSE_FILE = "pause.flag"
-
-    def __init__(self, simulation_dir: str):
-        self.simulation_dir = simulation_dir
-        self.path = os.path.join(simulation_dir, self.PAUSE_FILE)
-
-    def request_pause(self) -> None:
-        with open(self.path, 'w', encoding='utf-8') as f:
-            f.write(datetime.now().isoformat())
-
-    def request_resume(self) -> None:
-        try:
-            if os.path.exists(self.path):
-                os.remove(self.path)
-        except OSError:
-            pass
-
-    def is_pause_requested(self) -> bool:
-        return os.path.exists(self.path)
-
-
-def wait_while_paused(simulation_dir: str, job_key: str = "") -> None:
-    """
-    供模拟子进程在轮次边界调用。
-
-    暂停期间不消耗 LLM 调用；收到 resume（文件删除）后继续。
-    """
-    pause = PausableMonitor(simulation_dir)
-    if not pause.is_pause_requested():
-        return
-    logger.info(f"模拟已暂停，等待继续: {job_key or simulation_dir}")
-    while pause.is_pause_requested():
-        time.sleep(1.0)
-    logger.info(f"模拟已继续: {job_key or simulation_dir}")

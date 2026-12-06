@@ -27,7 +27,7 @@ from ..utils.zep import (
     is_retryable_zep_error,
     normalize_zep_search_query,
 )
-from .zep_entity_reader import EntityNode, ZepEntityReader
+from .zep_entity_reader import EntityNode
 
 logger = get_logger('omniprediction.oasis_profile')
 
@@ -260,12 +260,6 @@ class OasisProfileGenerator:
     INDIVIDUAL_ENTITY_TYPES = [
         "student", "alumni", "professor", "person", "publicfigure", 
         "expert", "faculty", "official", "journalist", "activist"
-    ]
-    
-    # 群体/机构类型实体（需要生成群体代表人设）
-    GROUP_ENTITY_TYPES = [
-        "university", "governmentagency", "organization", "ngo", 
-        "mediaoutlet", "company", "institution", "group", "community"
     ]
     
     def __init__(
@@ -560,10 +554,6 @@ class OasisProfileGenerator:
     def _is_individual_entity(self, entity_type: str) -> bool:
         """判断是否是个人类型实体"""
         return entity_type.lower() in self.INDIVIDUAL_ENTITY_TYPES
-    
-    def _is_group_entity(self, entity_type: str) -> bool:
-        """判断是否是群体/机构类型实体"""
-        return entity_type.lower() in self.GROUP_ENTITY_TYPES
     
     def _generate_profile_with_llm(
         self,
@@ -915,10 +905,6 @@ class OasisProfileGenerator:
                 "profession": entity_type,
                 "interested_topics": ["General", "Social Issues"],
             }
-    
-    def set_graph_id(self, graph_id: str):
-        """设置图谱ID用于Zep检索"""
-        self.graph_id = graph_id
     
     def generate_profiles_from_entities(
         self,
@@ -1311,14 +1297,3 @@ class OasisProfileGenerator:
             json.dump(data, f, ensure_ascii=False, indent=2)
         
         logger.info(f"已保存 {len(profiles)} 个Reddit Profile到 {file_path} (JSON格式，包含user_id字段)")
-    
-    # 保留旧方法名作为别名，保持向后兼容
-    def save_profiles_to_json(
-        self,
-        profiles: List[OasisAgentProfile],
-        file_path: str,
-        platform: str = "reddit"
-    ):
-        """[已废弃] 请使用 save_profiles() 方法"""
-        logger.warning("save_profiles_to_json已废弃，请使用save_profiles方法")
-        self.save_profiles(profiles, file_path, platform)

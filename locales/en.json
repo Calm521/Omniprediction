@@ -80,7 +80,13 @@
     "layoutGraph": "Graph",
     "layoutSplit": "Split",
     "layoutWorkbench": "Workbench",
-    "stepNames": ["Graph Build", "Env Setup", "Run Simulation", "Report Generation", "Deep Interaction"]
+    "stepNames": [
+      "Graph Build",
+      "Env Setup",
+      "Run Simulation",
+      "Report Generation",
+      "Deep Interaction"
+    ]
   },
   "step1": {
     "ontologyGeneration": "Ontology Generation",
@@ -411,11 +417,6 @@
     "fetchingGraphData": "Fetching graph data...",
     "graphBuildComplete": "Graph build complete",
     "buildFailed": "Build failed: {error}",
-    "startBuildingGraph": "Starting graph build...",
-    "graphCreated": "Graph created: {graphId}",
-    "ontologySet": "Ontology set",
-    "textSplit": "Text split into {count} chunks",
-    "fetchingGraphInfo": "Fetching graph info...",
     "sendingBatch": "Sending batch {current}/{total} ({chunks} chunks)...",
     "batchFailed": "Batch {batch} failed: {error}",
     "noEpisodesWait": "No episodes to wait for",
@@ -588,10 +589,8 @@
   "report": {
     "taskStarted": "Report generation task started",
     "planningStart": "Starting report outline planning",
-    "fetchSimContext": "Fetching simulation context",
     "planningComplete": "Outline planning complete",
     "sectionStart": "Starting section generation: {title}",
-    "reactThought": "ReACT round {iteration} thinking",
     "toolCall": "Calling tool: {toolName}",
     "toolResult": "Tool {toolName} returned result",
     "llmResponse": "LLM response (tool calls: {hasToolCalls}, final answer: {hasFinalAnswer})",
@@ -636,10 +635,7 @@
     "graphSearch": "Graph search: graph_id={graphId}, query={query}...",
     "graphSearchOp": "Graph search (graph={graphId})",
     "searchComplete": "Search complete: found {count} relevant facts",
-    "zepSearchApiFallback": "Zep Search API failed, falling back to local search: {error}",
-    "usingLocalSearch": "Using local search: query={query}...",
-    "localSearchComplete": "Local search complete: found {count} relevant facts",
-    "localSearchFailed": "Local search failed: {error}",
+    "zepSearchApiFallback": "Zep search failed; error surfaced to caller: {error}",
     "fetchingAllNodes": "Fetching all nodes for graph {graphId}...",
     "fetchedNodes": "Fetched {count} nodes",
     "fetchingAllEdges": "Fetching all edges for graph {graphId}...",

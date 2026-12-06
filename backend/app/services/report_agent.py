@@ -11,10 +11,9 @@ Report Agent服务
 
 import os
 import json
-import time
 import re
 from typing import Dict, Any, List, Optional, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 
@@ -22,13 +21,7 @@ from ..config import Config
 from ..utils.llm_client import LLMClient
 from ..utils.logger import get_logger
 from ..utils.locale import get_language_instruction, t
-from .zep_tools import (
-    ZepToolsService,
-    SearchResult,
-    InsightForgeResult,
-    PanoramaResult,
-    InterviewResult
-)
+from .zep_tools import ZepToolsService
 from .job_control import JobCancelled
 
 logger = get_logger('omniprediction.report_agent')
@@ -119,17 +112,6 @@ class ReportLogger:
             details={"message": t('report.planningStart')}
         )
     
-    def log_planning_context(self, context: Dict[str, Any]):
-        """记录规划时获取的上下文信息"""
-        self.log(
-            action="planning_context",
-            stage="planning",
-            details={
-                "message": t('report.fetchSimContext'),
-                "context": context
-            }
-        )
-    
     def log_planning_complete(self, outline_dict: Dict[str, Any]):
         """记录大纲规划完成"""
         self.log(
@@ -149,20 +131,6 @@ class ReportLogger:
             section_title=section_title,
             section_index=section_index,
             details={"message": t('report.sectionStart', title=section_title)}
-        )
-    
-    def log_react_thought(self, section_title: str, section_index: int, iteration: int, thought: str):
-        """记录 ReACT 思考过程"""
-        self.log(
-            action="react_thought",
-            stage="generating",
-            section_title=section_title,
-            section_index=section_index,
-            details={
-                "iteration": iteration,
-                "thought": thought,
-                "message": t('report.reactThought', iteration=iteration)
-            }
         )
     
     def log_tool_call(
