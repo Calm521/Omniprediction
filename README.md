@@ -16,17 +16,8 @@
 
 > You only need to: Upload seed materials (data analysis reports or interesting novel stories) and describe your prediction requirements in natural language</br>
 > Omniprediction will return: A detailed prediction report and a deeply interactive high-fidelity digital world
-
-### My Vision
-
-Omniprediction is dedicated to creating a swarm intelligence mirror that maps reality. By capturing the collective emergence triggered by individual interactions, we break through the limitations of traditional prediction:
-
-- **At the Macro Level**: We are a rehearsal laboratory for decision-makers, allowing policies and public relations to be tested at zero risk
-- **At the Micro Level**: We are a creative sandbox for individual users — whether deducing novel endings or exploring imaginative scenarios, everything can be fun, playful, and accessible
-
-From serious predictions to playful simulations, we let every "what if" see its outcome, making it possible to predict anything.
-
-## 📸 Screenshots
+> 
+ ## 📸 Screenshots
 
 <div align="center">
 <table>
@@ -44,6 +35,17 @@ From serious predictions to playful simulations, we let every "what if" see its 
 </tr>
 </table>
 </div>
+
+### My Vision
+
+Omniprediction is dedicated to creating a swarm intelligence mirror that maps reality. By capturing the collective emergence triggered by individual interactions, we break through the limitations of traditional prediction:
+
+- **At the Macro Level**: We are a rehearsal laboratory for decision-makers, allowing policies and public relations to be tested at zero risk
+- **At the Micro Level**: We are a creative sandbox for individual users — whether deducing novel endings or exploring imaginative scenarios, everything can be fun, playful, and accessible
+
+From serious predictions to playful simulations, we let every "what if" see its outcome, making it possible to predict anything.
+
+
 
 ## 🔄 Workflow
 
