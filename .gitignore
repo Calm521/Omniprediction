@@ -44,10 +44,6 @@ htmlcov/
 # Cursor
 .cursor/
 
-# 文档与测试程序
-mydoc/
-mytest/
-
 # 日志文件
 backend/logs/
 *.log

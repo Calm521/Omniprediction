@@ -70,15 +70,6 @@ export const getSimulationConfigRealtime = (simulationId) => {
 }
 
 /**
- * 列出所有模拟
- * @param {string} projectId - 可选，按项目ID过滤
- */
-export const listSimulations = (projectId) => {
-  const params = projectId ? { project_id: projectId } : {}
-  return service.get('/api/simulation/list', { params })
-}
-
-/**
  * 启动模拟
  * @param {Object} data - { simulation_id, platform?, max_rounds?, enable_graph_memory_update? }
  */
@@ -108,50 +99,6 @@ export const getRunStatus = (simulationId) => {
  */
 export const getRunStatusDetail = (simulationId) => {
   return service.get(`/api/simulation/${simulationId}/run-status/detail`)
-}
-
-/**
- * 获取模拟中的帖子
- * @param {string} simulationId
- * @param {string} [platform] - 'reddit' | 'twitter'（省略时由后端根据模拟配置自动选择）
- * @param {number} limit - 返回数量
- * @param {number} offset - 偏移量
- */
-export const getSimulationPosts = (simulationId, platform, limit = 50, offset = 0) => {
-  const params = { limit, offset }
-  if (platform) params.platform = platform
-  return service.get(`/api/simulation/${simulationId}/posts`, { params })
-}
-
-/**
- * 获取模拟时间线（按轮次汇总）
- * @param {string} simulationId
- * @param {number} startRound - 起始轮次
- * @param {number} endRound - 结束轮次
- */
-export const getSimulationTimeline = (simulationId, startRound = 0, endRound = null) => {
-  const params = { start_round: startRound }
-  if (endRound !== null) {
-    params.end_round = endRound
-  }
-  return service.get(`/api/simulation/${simulationId}/timeline`, { params })
-}
-
-/**
- * 获取Agent统计信息
- * @param {string} simulationId
- */
-export const getAgentStats = (simulationId) => {
-  return service.get(`/api/simulation/${simulationId}/agent-stats`)
-}
-
-/**
- * 获取模拟动作历史
- * @param {string} simulationId
- * @param {Object} params - { limit, offset, platform, agent_id, round_num }
- */
-export const getSimulationActions = (simulationId, params = {}) => {
-  return service.get(`/api/simulation/${simulationId}/actions`, { params })
 }
 
 /**

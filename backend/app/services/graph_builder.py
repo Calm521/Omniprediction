@@ -28,23 +28,6 @@ from ..utils.zep import (
 from ..utils.locale import t
 
 
-@dataclass
-class GraphInfo:
-    """图谱信息"""
-    graph_id: str
-    node_count: int
-    edge_count: int
-    entity_types: List[str]
-    
-    def to_dict(self) -> Dict[str, Any]:
-        return {
-            "graph_id": self.graph_id,
-            "node_count": self.node_count,
-            "edge_count": self.edge_count,
-            "entity_types": self.entity_types,
-        }
-
-
 @dataclass(frozen=True)
 class BatchSubmission:
     """Durable identity for one Zep Batch API ingestion operation."""
@@ -647,29 +630,6 @@ class GraphBuilderService:
         
         if progress_callback:
             progress_callback(t('progress.processingComplete', completed=completed_count, total=total_episodes), 1.0)
-    
-    def _get_graph_info(self, graph_id: str) -> GraphInfo:
-        """获取图谱信息"""
-        # 获取节点（分页）
-        nodes = fetch_all_nodes(self.client, graph_id)
-
-        # 获取边（分页）
-        edges = fetch_all_edges(self.client, graph_id)
-
-        # 统计实体类型
-        entity_types = set()
-        for node in nodes:
-            if node.labels:
-                for label in node.labels:
-                    if label not in ["Entity", "Node"]:
-                        entity_types.add(label)
-
-        return GraphInfo(
-            graph_id=graph_id,
-            node_count=len(nodes),
-            edge_count=len(edges),
-            entity_types=list(entity_types)
-        )
     
     def get_graph_data(self, graph_id: str) -> Dict[str, Any]:
         """
